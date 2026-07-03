@@ -1,0 +1,1548 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#09141F">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="سلامت">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="icon" href="icon-192.png">
+<title>داشبورد سلامت و روتین</title>
+<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<style>
+:root {
+  --bg:      #09141F;
+  --sf:      #111E2E;
+  --sf2:     #182638;
+  --bd:      #213348;
+  --accent:  #29D4C0;
+  --gold:    #F4C430;
+  --danger:  #EF4343;
+  --success: #30D97A;
+  --warn:    #F5A623;
+  --text:    #DCE9F5;
+  --muted:   #5D83A0;
+  --fn:      'Vazirmatn', sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{min-height:100%}
+body{font-family:var(--fn);background:var(--bg);color:var(--text);direction:rtl}
+
+/* HEADER */
+.hdr{background:var(--sf);border-bottom:1px solid var(--bd);padding:.7rem 1.1rem;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:100}
+.hdr-title{font-size:1rem;font-weight:800;color:var(--accent);letter-spacing:-.02em}
+.hdr-clock{font-size:.82rem;color:var(--muted);direction:ltr;font-variant-numeric:tabular-nums}
+
+/* NAV */
+.nav{background:var(--sf);border-bottom:1px solid var(--bd);display:flex;overflow-x:auto;scrollbar-width:none;padding:0 .4rem;position:sticky;top:49px;z-index:99}
+.nav::-webkit-scrollbar{display:none}
+.nav-btn{flex-shrink:0;background:none;border:none;border-bottom:2px solid transparent;color:var(--muted);font-family:var(--fn);font-size:.78rem;font-weight:600;padding:.65rem .85rem;cursor:pointer;white-space:nowrap;transition:color .2s,border-color .2s}
+.nav-btn:hover{color:var(--text)}
+.nav-btn.active{color:var(--accent);border-bottom-color:var(--accent)}
+
+/* MAIN */
+.main{max-width:860px;margin:0 auto;padding:1.1rem}
+
+/* PANELS */
+.panel{display:none}
+.panel.active{display:block}
+
+/* CARD */
+.card{background:var(--sf);border:1px solid var(--bd);border-radius:12px;padding:1.1rem;margin-bottom:.9rem}
+.card-ttl{font-size:.9rem;font-weight:700;color:var(--accent);margin-bottom:.9rem;display:flex;align-items:center;gap:.45rem}
+
+/* PROGRESS */
+.prog-wrap{margin-bottom:1.1rem}
+.prog-lbl{display:flex;justify-content:space-between;font-size:.78rem;color:var(--muted);margin-bottom:.35rem}
+.prog-bg{height:9px;background:var(--sf2);border-radius:999px;overflow:hidden}
+.prog-fill{height:100%;background:linear-gradient(90deg,var(--accent),var(--gold));border-radius:999px;transition:width .5s cubic-bezier(.4,0,.2,1);min-width:0}
+
+/* TASK */
+.task-list{display:flex;flex-direction:column;gap:.45rem}
+.task-item{display:flex;align-items:center;gap:.7rem;background:var(--sf2);border:1px solid var(--bd);border-radius:9px;padding:.65rem .9rem;transition:opacity .3s}
+.task-item.done{opacity:.38}
+.task-item.done .t-title{text-decoration:line-through;color:var(--muted)}
+.task-chk{width:20px;height:20px;border-radius:5px;border:2px solid var(--bd);background:var(--sf);cursor:pointer;flex-shrink:0;-webkit-appearance:none;appearance:none;position:relative;transition:all .2s}
+.task-chk:checked{background:var(--accent);border-color:var(--accent)}
+.task-chk:checked::after{content:'✓';position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);color:#000;font-size:11px;font-weight:900}
+.t-info{flex:1;min-width:0}
+.t-title{font-size:.88rem;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.t-meta{font-size:.72rem;color:var(--muted);margin-top:.15rem;direction:ltr}
+
+/* BADGE */
+.badge{font-size:.67rem;padding:.12rem .45rem;border-radius:999px;font-weight:700;flex-shrink:0}
+.bd-drug{background:rgba(239,67,67,.14);color:#F87171}
+.bd-supp{background:rgba(41,212,192,.14);color:var(--accent)}
+.bd-sport{background:rgba(48,217,122,.14);color:var(--success)}
+.bd-work{background:rgba(244,196,48,.14);color:var(--gold)}
+.bd-other{background:rgba(93,131,160,.14);color:var(--muted)}
+
+/* FORM */
+.fg{margin-bottom:.75rem}
+.flbl{display:block;font-size:.75rem;font-weight:700;color:var(--muted);margin-bottom:.3rem}
+.fc{width:100%;background:var(--sf2);border:1px solid var(--bd);border-radius:8px;color:var(--text);font-family:var(--fn);font-size:.85rem;padding:.55rem .85rem;outline:none;transition:border-color .2s;direction:rtl}
+.fc:focus{border-color:var(--accent)}
+select.fc option{background:var(--sf2)}
+.frow{display:flex;gap:.7rem;flex-wrap:wrap}
+.frow .fg{flex:1;min-width:130px}
+
+/* BUTTONS */
+.btn{font-family:var(--fn);font-size:.85rem;font-weight:700;padding:.55rem 1.1rem;border-radius:8px;border:none;cursor:pointer;transition:opacity .15s,transform .1s;display:inline-flex;align-items:center;gap:.35rem}
+.btn:active{transform:scale(.97)}
+.btn-p{background:var(--accent);color:#000}
+.btn-g{background:var(--gold);color:#000}
+.btn-d{background:var(--danger);color:#fff}
+.btn-ghost{background:var(--sf2);color:var(--text);border:1px solid var(--bd)}
+.btn-sm{padding:.38rem .75rem;font-size:.77rem}
+
+/* DAYS PICKER */
+.days-row{display:flex;gap:.35rem;flex-wrap:wrap}
+.day-b{width:34px;height:34px;border-radius:50%;border:1px solid var(--bd);background:var(--sf2);color:var(--muted);font-family:var(--fn);font-size:.73rem;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all .2s}
+.day-b.sel{background:var(--accent);border-color:var(--accent);color:#000;font-weight:800}
+
+/* TIME TAGS */
+.ttags{display:flex;flex-wrap:wrap;gap:.35rem;margin-top:.35rem}
+.ttag{background:var(--sf2);border:1px solid var(--bd);border-radius:6px;padding:.18rem .55rem;font-size:.75rem;display:flex;align-items:center;gap:.25rem;direction:ltr}
+.ttag button{background:none;border:none;color:var(--muted);cursor:pointer;font-size:.9rem;line-height:1;padding:0}
+.ttag button:hover{color:var(--danger)}
+
+/* SWITCH */
+.sw-wrap{display:flex;align-items:center;gap:.55rem}
+.sw{position:relative;width:40px;height:22px}
+.sw input{display:none}
+.sw-sl{position:absolute;inset:0;background:var(--sf2);border:1px solid var(--bd);border-radius:999px;cursor:pointer;transition:background .2s}
+.sw-sl::before{content:'';position:absolute;width:16px;height:16px;border-radius:50%;background:var(--muted);top:2px;right:2px;transition:transform .2s,background .2s}
+.sw input:checked+.sw-sl{background:rgba(41,212,192,.18);border-color:var(--accent)}
+.sw input:checked+.sw-sl::before{background:var(--accent);transform:translateX(-18px)}
+
+/* MODAL */
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,.65);backdrop-filter:blur(4px);z-index:200;display:none;align-items:center;justify-content:center;padding:1rem}
+.overlay.open{display:flex}
+.modal{background:var(--sf);border:1px solid var(--bd);border-radius:14px;width:100%;max-width:500px;max-height:90vh;overflow-y:auto;padding:1.4rem}
+.m-hdr{display:flex;justify-content:space-between;align-items:center;margin-bottom:1.1rem}
+.m-ttl{font-size:1rem;font-weight:800;color:var(--accent)}
+.m-close{background:none;border:none;color:var(--muted);font-size:1.4rem;cursor:pointer;line-height:1}
+
+/* ALARM MODAL */
+.alarm-box{background:var(--sf);border:2px solid var(--gold);border-radius:18px;width:100%;max-width:360px;padding:2rem;text-align:center}
+.alarm-ico{font-size:2.8rem;animation:pulse 1s ease-in-out infinite}
+@keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.2)}}
+.alarm-time-txt{font-size:2.2rem;font-weight:800;color:var(--gold);direction:ltr;font-variant-numeric:tabular-nums;margin:.5rem 0}
+.alarm-ttl-txt{font-size:1.1rem;font-weight:700;margin-bottom:.3rem}
+.alarm-btns{display:flex;gap:.7rem;margin-top:1.4rem;justify-content:center}
+
+/* STATS GRID */
+.stat-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:.7rem;margin-bottom:1rem}
+.stat-card{background:var(--sf2);border:1px solid var(--bd);border-radius:10px;padding:.9rem}
+.stat-lbl{font-size:.72rem;color:var(--muted);margin-bottom:.25rem}
+.stat-val{font-size:1.55rem;font-weight:800}
+.c-accent{color:var(--accent)} .c-gold{color:var(--gold)} .c-success{color:var(--success)} .c-danger{color:var(--danger)}
+
+/* OVERDUE */
+.ov-item{display:flex;align-items:center;gap:.65rem;background:rgba(239,67,67,.07);border:1px solid rgba(239,67,67,.22);border-radius:9px;padding:.65rem .9rem;margin-bottom:.45rem}
+.ov-info{flex:1;min-width:0}
+.ov-ttl{font-size:.87rem;font-weight:600}
+.ov-date{font-size:.7rem;color:var(--muted);direction:ltr}
+
+/* LAB GALLERY */
+.lab-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(155px,1fr));gap:.7rem}
+.lab-card{background:var(--sf2);border:1px solid var(--bd);border-radius:9px;overflow:hidden}
+.lab-card img{width:100%;height:120px;object-fit:cover;display:block}
+.lab-no-img{height:120px;display:flex;align-items:center;justify-content:center;font-size:2rem;background:var(--sf)}
+.lab-info{padding:.55rem .65rem}
+.lab-date{font-size:.69rem;color:var(--muted);direction:ltr}
+.lab-desc{font-size:.78rem;margin-top:.15rem;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.lab-del{display:block;width:100%;background:none;border:none;border-top:1px solid var(--bd);color:var(--muted);font-family:var(--fn);font-size:.72rem;padding:.38rem;cursor:pointer;transition:color .2s,background .2s}
+.lab-del:hover{color:var(--danger);background:rgba(239,67,67,.08)}
+
+/* UPLOAD */
+.drop-zone{border:2px dashed var(--bd);border-radius:11px;padding:2.2rem;text-align:center;cursor:pointer;transition:border-color .2s,background .2s;position:relative;display:block}
+.drop-zone:hover,.drop-zone.dov{border-color:var(--accent);background:rgba(41,212,192,.04)}
+.drop-zone input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%}
+.drop-ico{font-size:2.2rem;margin-bottom:.6rem}
+.drop-txt{font-size:.84rem;color:var(--muted)}
+.drop-txt strong{color:var(--accent)}
+
+/* CHART */
+.chart-wrap{position:relative;height:270px}
+
+/* ROUTINE ITEM */
+.ri{display:flex;align-items:flex-start;gap:.65rem;background:var(--sf2);border:1px solid var(--bd);border-radius:9px;padding:.8rem .9rem;margin-bottom:.45rem}
+.ri-info{flex:1;min-width:0}
+.ri-ttl{font-size:.88rem;font-weight:600}
+.ri-meta{font-size:.72rem;color:var(--muted);margin-top:.2rem}
+.ri-acts{display:flex;gap:.35rem;flex-shrink:0}
+.icon-btn{width:28px;height:28px;border-radius:6px;border:1px solid var(--bd);background:var(--sf);color:var(--muted);cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:.82rem;transition:all .2s;flex-shrink:0}
+.icon-btn:hover{border-color:var(--accent);color:var(--accent)}
+.icon-btn.del:hover{border-color:var(--danger);color:var(--danger)}
+
+/* EMPTY */
+.empty{text-align:center;padding:2.5rem 1rem;color:var(--muted)}
+.empty .ico{font-size:2.2rem;margin-bottom:.6rem}
+.empty p{font-size:.84rem;line-height:1.6}
+
+/* TOAST */
+.toast{position:fixed;bottom:1.4rem;left:50%;transform:translateX(-50%) translateY(120px);background:var(--sf);border:1px solid var(--bd);border-radius:9px;padding:.65rem 1.1rem;font-size:.84rem;z-index:400;transition:transform .3s cubic-bezier(.4,0,.2,1);white-space:nowrap;box-shadow:0 8px 28px rgba(0,0,0,.5)}
+.toast.show{transform:translateX(-50%) translateY(0)}
+.toast.success{border-color:var(--success);color:var(--success)}
+.toast.error{border-color:var(--danger);color:var(--danger)}
+.toast.info{border-color:var(--accent);color:var(--accent)}
+
+/* METRIC ENTRY */
+.metric-row{display:flex;gap:.65rem;align-items:flex-end;flex-wrap:wrap}
+.metric-row .fg{flex:1;min-width:120px}
+
+/* JSON pre */
+.json-pre{background:var(--sf2);border-radius:8px;padding:.9rem;font-size:.75rem;overflow-x:auto;direction:ltr;color:var(--accent);line-height:1.7;font-family:'Courier New',monospace}
+
+::-webkit-scrollbar{width:5px;height:5px}
+::-webkit-scrollbar-track{background:var(--sf)}
+::-webkit-scrollbar-thumb{background:var(--bd);border-radius:99px}
+
+.ltr{direction:ltr!important}
+.divider{height:1px;background:var(--bd);margin:.9rem 0}
+
+@media(max-width:600px){
+  .main{padding:.75rem}
+  .modal{padding:1.1rem}
+  .frow{flex-direction:column}
+  .metric-row{flex-direction:column}
+}
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header class="hdr">
+  <div class="hdr-title">🏥 داشبورد سلامت</div>
+  <div class="hdr-clock" id="clock">--:--:--</div>
+</header>
+
+<!-- NAV -->
+<nav class="nav">
+  <button class="nav-btn active" data-tab="dashboard">📊 داشبورد</button>
+  <button class="nav-btn" data-tab="routines">⚙️ روتین‌ها</button>
+  <button class="nav-btn" data-tab="today">✅ امروز</button>
+  <button class="nav-btn" data-tab="overdue">⚠️ معوقه</button>
+  <button class="nav-btn" data-tab="lab">🧪 آزمایش</button>
+  <button class="nav-btn" data-tab="charts">📈 نمودار</button>
+  <button class="nav-btn" data-tab="import">📂 وارد کردن</button>
+  <button class="nav-btn" data-tab="export">📤 خروجی گزارش</button>
+  <button class="nav-btn" data-tab="body">💪 تمرین و بدن</button>
+</nav>
+
+<main class="main">
+
+  <!-- DASHBOARD -->
+  <div class="panel active" id="tab-dashboard">
+    <div class="stat-grid" id="dashStats"></div>
+    <div class="card">
+      <div class="card-ttl">📋 وظایف امروز</div>
+      <div class="prog-wrap">
+        <div class="prog-lbl"><span id="dProgLbl">—</span><span id="dProgPct">۰٪</span></div>
+        <div class="prog-bg"><div class="prog-fill" id="dProgBar" style="width:0%"></div></div>
+      </div>
+      <div class="task-list" id="dashList"></div>
+    </div>
+  </div>
+
+  <!-- ROUTINES -->
+  <div class="panel" id="tab-routines">
+    <div class="card">
+      <div class="card-ttl" id="rfTitle">➕ افزودن روتین جدید</div>
+      <div class="frow">
+        <div class="fg"><label class="flbl">عنوان *</label><input class="fc" id="rf-title" placeholder="مثال: قرص متفورمین"></div>
+        <div class="fg"><label class="flbl">دسته‌بندی</label>
+          <select class="fc" id="rf-cat">
+            <option value="drug">💊 دارو</option>
+            <option value="supplement">🌿 مکمل</option>
+            <option value="sport">🏃 ورزش</option>
+            <option value="work">🏪 کار مغازه</option>
+            <option value="other">📌 سایر</option>
+          </select>
+        </div>
+      </div>
+      <div class="fg"><label class="flbl">توضیحات</label><input class="fc" id="rf-desc" placeholder="توضیح اختیاری..."></div>
+      <div class="frow">
+        <div class="fg"><label class="flbl">تکرار</label>
+          <select class="fc" id="rf-freq" onchange="onFreqChange()">
+            <option value="daily">روزانه</option>
+            <option value="weekly">هفتگی</option>
+            <option value="monthly">ماهانه</option>
+          </select>
+        </div>
+        <div class="fg" id="rfMonthWrap" style="display:none">
+          <label class="flbl">روز ماه</label>
+          <input type="number" class="fc" id="rf-mday" min="1" max="31" value="1">
+        </div>
+      </div>
+      <div class="fg" id="rfDaysWrap" style="display:none">
+        <label class="flbl">روزهای هفته</label>
+        <div class="days-row" id="rfDays">
+          <button type="button" class="day-b" data-d="6">ش</button>
+          <button type="button" class="day-b" data-d="0">ی</button>
+          <button type="button" class="day-b" data-d="1">د</button>
+          <button type="button" class="day-b" data-d="2">سه</button>
+          <button type="button" class="day-b" data-d="3">چ</button>
+          <button type="button" class="day-b" data-d="4">پ</button>
+          <button type="button" class="day-b" data-d="5">ج</button>
+        </div>
+      </div>
+      <div class="fg">
+        <label class="flbl">زمان‌های یادآوری</label>
+        <div style="display:flex;gap:.5rem;align-items:center">
+          <input type="time" class="fc ltr" id="rf-time" style="max-width:135px">
+          <button class="btn btn-ghost btn-sm" onclick="addTime()">+ افزودن</button>
+        </div>
+        <div class="ttags" id="rfTimeTags"></div>
+      </div>
+      <div class="sw-wrap" style="margin-bottom:.9rem">
+        <label class="sw"><input type="checkbox" id="rf-alarm" checked><span class="sw-sl"></span></label>
+        <span class="flbl" style="margin-bottom:0">هشدار فعال</span>
+      </div>
+      <div style="display:flex;gap:.5rem">
+        <button class="btn btn-p" onclick="saveRoutine()">💾 ذخیره</button>
+        <button class="btn btn-ghost" id="rfCancelBtn" style="display:none" onclick="cancelEdit()">انصراف</button>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-ttl">📋 لیست روتین‌ها</div>
+      <div id="routineList"></div>
+    </div>
+  </div>
+
+  <!-- TODAY -->
+  <div class="panel" id="tab-today">
+    <div class="card">
+      <div class="card-ttl">🗓️ وظایف امروز — <span id="todayJalali" style="color:var(--muted);font-weight:400;font-size:.82rem"></span></div>
+      <div class="prog-wrap">
+        <div class="prog-lbl"><span id="tProgLbl">بارگذاری...</span><span id="tProgPct">۰٪</span></div>
+        <div class="prog-bg"><div class="prog-fill" id="tProgBar" style="width:0%"></div></div>
+      </div>
+      <div class="task-list" id="todayList"></div>
+    </div>
+  </div>
+
+  <!-- OVERDUE -->
+  <div class="panel" id="tab-overdue">
+    <div class="card">
+      <div class="card-ttl">⚠️ وظایف انجام‌نشده (معوقه)</div>
+      <div id="overdueList"></div>
+    </div>
+  </div>
+
+  <!-- LAB -->
+  <div class="panel" id="tab-lab">
+    <div class="card">
+      <div class="card-ttl">📸 ثبت نتیجه آزمایش</div>
+      <div class="frow">
+        <div class="fg"><label class="flbl">تاریخ آزمایش</label><input type="date" class="fc ltr" id="lab-date"></div>
+      </div>
+      <div class="fg"><label class="flbl">توضیحات (قند خون، فشار و...)</label><input class="fc" id="lab-desc" placeholder="مثال: قند ناشتا ۹۸ — فشار ۱۲/۸"></div>
+      <div class="fg">
+        <label class="flbl">عکس نتیجه</label>
+        <label class="drop-zone" style="padding:1.3rem">
+          <input type="file" accept="image/*" capture="environment" id="lab-img" onchange="onLabImg(this)">
+          <div class="drop-ico">📷</div>
+          <div class="drop-txt">کلیک کنید — <strong>دوربین یا گالری</strong></div>
+        </label>
+        <div id="labPreview" style="margin-top:.5rem"></div>
+      </div>
+      <button class="btn btn-p" onclick="saveLabResult()">💾 ذخیره نتیجه</button>
+    </div>
+    <div class="card">
+      <div class="card-ttl">🖼️ گالری آزمایش‌ها</div>
+      <div class="lab-grid" id="labGallery"></div>
+    </div>
+  </div>
+
+  <!-- CHARTS -->
+  <div class="panel" id="tab-charts">
+    <div class="card">
+      <div class="card-ttl">📥 ثبت شاخص سلامت</div>
+      <div class="metric-row">
+        <div class="fg">
+          <label class="flbl">نوع شاخص</label>
+          <select class="fc" id="mName">
+            <option value="weight">وزن (kg)</option>
+            <option value="bp_sys">فشار — سیستولیک</option>
+            <option value="bp_dia">فشار — دیاستولیک</option>
+            <option value="sugar">قند خون</option>
+            <option value="energy">انرژی روزانه (۱–۱۰)</option>
+            <option value="custom">سایر</option>
+          </select>
+        </div>
+        <div class="fg">
+          <label class="flbl">مقدار</label>
+          <input type="number" class="fc" id="mVal" placeholder="عدد" step="any">
+        </div>
+        <div class="fg" style="flex:0">
+          <label class="flbl">&zwnj;</label>
+          <button class="btn btn-p" onclick="saveMetric()">ثبت</button>
+        </div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-ttl">📈 نمودار ۷ روز اخیر</div>
+      <div class="fg">
+        <select class="fc" id="chartSelect" onchange="renderChart()" style="max-width:210px">
+          <option value="weight">وزن</option>
+          <option value="bp_sys">فشار سیستولیک</option>
+          <option value="bp_dia">فشار دیاستولیک</option>
+          <option value="sugar">قند خون</option>
+          <option value="energy">انرژی</option>
+          <option value="custom">سایر</option>
+        </select>
+      </div>
+      <div class="chart-wrap"><canvas id="hChart"></canvas></div>
+    </div>
+  </div>
+
+  <!-- IMPORT -->
+  <div class="panel" id="tab-import">
+    <div class="card">
+      <div class="card-ttl">📂 وارد کردن از فایل JSON</div>
+      <label class="drop-zone" id="jsonZone">
+        <input type="file" accept=".json" id="jsonFile" onchange="handleJSON(this)">
+        <div class="drop-ico">📄</div>
+        <div class="drop-txt">فایل JSON را بکشید یا <strong>کلیک کنید</strong></div>
+      </label>
+    </div>
+    <div class="card">
+      <div class="card-ttl">📖 ساختار فایل JSON</div>
+      <pre class="json-pre">{
+  "routines": [
+    {
+      "title": "قرص متفورمین",
+      "description": "با غذا مصرف شود",
+      "category": "drug",
+      "frequency": "daily",
+      "days": [],
+      "monthDay": null,
+      "times": ["08:00", "20:00"],
+      "alarmEnabled": true
+    },
+    {
+      "title": "ورزش صبحگاهی",
+      "description": "۳۰ دقیقه پیاده‌روی",
+      "category": "sport",
+      "frequency": "weekly",
+      "days": [6, 1, 3],
+      "monthDay": null,
+      "times": ["07:00"],
+      "alarmEnabled": true
+    },
+    {
+      "title": "ویزیت دکتر ماهانه",
+      "description": "",
+      "category": "other",
+      "frequency": "monthly",
+      "days": [],
+      "monthDay": 15,
+      "times": ["10:00"],
+      "alarmEnabled": true
+    }
+  ]
+}</pre>
+      <p style="font-size:.78rem;color:var(--muted);margin-top:.7rem;line-height:1.7">
+        <strong style="color:var(--text)">راهنمای days:</strong>&nbsp; ۰=یکشنبه &nbsp;۱=دوشنبه &nbsp;۲=سه‌شنبه &nbsp;۳=چهارشنبه &nbsp;۴=پنجشنبه &nbsp;۵=جمعه &nbsp;۶=شنبه<br>
+        فایل با داده‌های موجود ادغام می‌شود. روتین‌های با همان عنوان جایگزین می‌شوند.
+      </p>
+    </div>
+  </div>
+
+  <!-- EXPORT -->
+  <div class="panel" id="tab-export">
+    <div class="card">
+      <div class="card-ttl">📤 خروجی گزارش عملکرد</div>
+      <div class="frow">
+        <div class="fg">
+          <label class="flbl">بازه زمانی</label>
+          <select class="fc" id="exRange">
+            <option value="7">۷ روز اخیر</option>
+            <option value="30" selected>۳۰ روز اخیر (یک ماه)</option>
+            <option value="90">۹۰ روز اخیر</option>
+          </select>
+        </div>
+      </div>
+      <div style="display:flex;gap:.5rem;flex-wrap:wrap;margin-top:.3rem">
+        <button class="btn btn-p" onclick="buildReport()">🧾 ساخت گزارش تحلیلی</button>
+        <button class="btn btn-ghost" id="exCopyBtn" style="display:none" onclick="copyReport()">📋 کپی گزارش</button>
+        <button class="btn btn-g" id="exDlBtn" style="display:none" onclick="downloadReport()">⬇️ دانلود فایل متنی</button>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-ttl">💾 پشتیبان‌گیری کامل / بازیابی</div>
+      <p style="font-size:.78rem;color:var(--muted);margin-bottom:.8rem;line-height:1.7">
+        این گزینه تمام داده‌های اپ (روتین‌ها، تیک‌ها، شاخص‌ها، عکس آزمایش‌ها، تمرین‌ها و اندازه‌های بدن) رو توی یک فایل JSON ذخیره می‌کنه. حتماً هر چند وقت یک‌بار بگیر تا اگه مرورگر یا گوشی عوض شد، داده‌ات از بین نره.
+      </p>
+      <div style="display:flex;gap:.5rem;flex-wrap:wrap">
+        <button class="btn btn-g" onclick="fullBackup()">⬇️ دانلود پشتیبان کامل</button>
+        <label class="btn btn-ghost" style="position:relative;overflow:hidden">
+          ⬆️ بازیابی از فایل
+          <input type="file" accept=".json" onchange="fullRestore(this)" style="position:absolute;inset:0;opacity:0;cursor:pointer">
+        </label>
+      </div>
+    </div>
+    <div class="card" id="exResultCard" style="display:none">
+      <div class="card-ttl">📄 پیش‌نمایش گزارش</div>
+      <pre class="json-pre" id="exPreview" style="max-height:420px;overflow-y:auto;white-space:pre-wrap;direction:rtl;font-family:var(--fn)"></pre>
+      <p style="font-size:.76rem;color:var(--muted);margin-top:.7rem;line-height:1.7">
+        این متن رو می‌تونی کپی کنی و برای تحلیل به یک دستیار هوش مصنوعی (مثل Claude) بدی؛ مثلاً بپرس «روند سلامت و انضباط انجام کارها رو تحلیل کن و نقاط ضعف رو بگو».
+      </p>
+    </div>
+  </div>
+
+  <!-- BODY / WORKOUT -->
+  <div class="panel" id="tab-body">
+    <div class="card">
+      <div class="card-ttl">🏋️ افزودن تمرین به برنامه</div>
+      <div class="frow">
+        <div class="fg"><label class="flbl">نام حرکت *</label><input class="fc" id="wo-name" placeholder="مثال: پرس سینه هالتر"></div>
+        <div class="fg"><label class="flbl">گروه عضلانی</label>
+          <select class="fc" id="wo-group">
+            <option value="chest">سینه</option>
+            <option value="back">پشت</option>
+            <option value="leg">پا</option>
+            <option value="shoulder">شانه</option>
+            <option value="arm">بازو</option>
+            <option value="core">شکم/مرکزی</option>
+            <option value="cardio">کاردیو</option>
+            <option value="other">سایر</option>
+          </select>
+        </div>
+      </div>
+      <div class="frow">
+        <div class="fg"><label class="flbl">روز برنامه</label>
+          <select class="fc" id="wo-day">
+            <option value="6">شنبه</option><option value="0">یکشنبه</option><option value="1">دوشنبه</option>
+            <option value="2">سه‌شنبه</option><option value="3">چهارشنبه</option><option value="4">پنجشنبه</option><option value="5">جمعه</option>
+          </select>
+        </div>
+        <div class="fg"><label class="flbl">ست</label><input type="number" class="fc" id="wo-sets" value="3" min="1"></div>
+        <div class="fg"><label class="flbl">تکرار</label><input class="fc" id="wo-reps" placeholder="مثال: ۸-۱۲"></div>
+        <div class="fg"><label class="flbl">وزنه (kg)</label><input type="number" class="fc" id="wo-weight" step="any" placeholder="اختیاری"></div>
+      </div>
+      <button class="btn btn-p" onclick="saveWorkout()">💾 افزودن به برنامه</button>
+    </div>
+    <div class="card">
+      <div class="card-ttl">📋 برنامه تمرینی هفتگی</div>
+      <div id="workoutList"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-ttl">📏 ثبت سایز و اندازه بدن</div>
+      <div class="frow">
+        <div class="fg"><label class="flbl">تاریخ</label><input type="date" class="fc ltr" id="bm-date"></div>
+        <div class="fg"><label class="flbl">وزن (kg)</label><input type="number" class="fc" id="bm-weight" step="any"></div>
+      </div>
+      <div class="frow">
+        <div class="fg"><label class="flbl">دور سینه (cm)</label><input type="number" class="fc" id="bm-chest" step="any"></div>
+        <div class="fg"><label class="flbl">دور کمر (cm)</label><input type="number" class="fc" id="bm-waist" step="any"></div>
+        <div class="fg"><label class="flbl">دور باسن (cm)</label><input type="number" class="fc" id="bm-hip" step="any"></div>
+      </div>
+      <div class="frow">
+        <div class="fg"><label class="flbl">دور بازو (cm)</label><input type="number" class="fc" id="bm-arm" step="any"></div>
+        <div class="fg"><label class="flbl">دور ران (cm)</label><input type="number" class="fc" id="bm-thigh" step="any"></div>
+        <div class="fg"><label class="flbl">درصد چربی (٪)</label><input type="number" class="fc" id="bm-fat" step="any"></div>
+      </div>
+      <button class="btn btn-p" onclick="saveBodyMeasurement()">💾 ثبت اندازه‌ها</button>
+    </div>
+    <div class="card">
+      <div class="card-ttl">📈 تاریخچه اندازه‌های بدن</div>
+      <div id="bodyMeasureList"></div>
+    </div>
+  </div>
+
+</main>
+
+<!-- ALARM OVERLAY -->
+<div class="overlay" id="alarmOverlay">
+  <div class="alarm-box">
+    <div class="alarm-ico">🔔</div>
+    <div class="alarm-time-txt" id="aTime">--:--</div>
+    <div class="alarm-ttl-txt" id="aTitle">یادآوری</div>
+    <div style="font-size:.8rem;color:var(--muted)" id="aDesc"></div>
+    <div class="alarm-btns">
+      <button class="btn btn-ghost" onclick="snooze()">😴 ۱۰ دقیقه دیگر</button>
+      <button class="btn btn-p" onclick="stopAlarm()">✓ متوجه شدم</button>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toastEl"></div>
+
+<script>
+// ═══════════════════════════════════════════════
+// INDEXED DB
+// ═══════════════════════════════════════════════
+const DB = 'HealthDash', DBV = 2;
+let db;
+
+function openDB() {
+  return new Promise((res, rej) => {
+    const r = indexedDB.open(DB, DBV);
+    r.onerror = () => rej(r.error);
+    r.onsuccess = () => { db = r.result; res(db); };
+    r.onupgradeneeded = e => {
+      const d = e.target.result;
+      const make = (name, indexes=[]) => {
+        if (!d.objectStoreNames.contains(name)) {
+          const s = d.createObjectStore(name, { keyPath:'id', autoIncrement:true });
+          indexes.forEach(i => s.createIndex(i, i));
+        }
+      };
+      make('routines',      ['category']);
+      make('completions',   ['date', 'routineId']);
+      make('overdue',       ['date']);
+      make('labResults',    []);
+      make('healthMetrics', ['date', 'metricName']);
+      make('workouts',      ['day']);
+      make('bodyMeasurements', ['date']);
+    };
+  });
+}
+
+const tx = (s, m, fn) => new Promise((res, rej) => {
+  const req = fn(db.transaction(s, m).objectStore(s));
+  req.onsuccess = () => res(req.result);
+  req.onerror = () => rej(req.error);
+});
+const dbAll  = s      => tx(s, 'readonly',  st => st.getAll());
+const dbGet  = (s,k)  => tx(s, 'readonly',  st => st.get(k));
+const dbAdd  = (s,d)  => tx(s, 'readwrite', st => st.add(d));
+const dbPut  = (s,d)  => tx(s, 'readwrite', st => st.put(d));
+const dbDel  = (s,k)  => tx(s, 'readwrite', st => st.delete(k));
+
+function dbIdx(store, index, val) {
+  return new Promise((res, rej) => {
+    const req = db.transaction(store,'readonly').objectStore(store).index(index).getAll(val);
+    req.onsuccess = () => res(req.result);
+    req.onerror  = () => rej(req.error);
+  });
+}
+
+// ═══════════════════════════════════════════════
+// STATE
+// ═══════════════════════════════════════════════
+let editId   = null;
+let rfTimes  = [];
+let rfDays   = [];
+let labB64   = null;
+let chartInst = null;
+let activeAlarmKey = null;
+let audioCtx = null;
+let beepIv   = null;
+const firedAlarms   = new Set();
+const snoozedAlarms = {};
+const LAST_KEY = 'lastVisit_v2';
+
+// ═══════════════════════════════════════════════
+// INIT
+// ═══════════════════════════════════════════════
+async function init() {
+  await openDB();
+  startClock();
+  bindNav();
+  bindDayBtns();
+  bindDropZone();
+  setTodayInput();
+  await rollover();
+  await Promise.all([renderDash(), renderToday(), renderRoutineList(), renderOverdue(), renderLabGallery(), renderChart(), renderWorkouts(), renderBodyMeasurements()]);
+  const bmD = document.getElementById('bm-date'); if (bmD) bmD.value = todayStr();
+  requestPerm();
+  setInterval(checkAlarms, 30000);
+  checkAlarms();
+}
+
+// ═══════════════════════════════════════════════
+// CLOCK
+// ═══════════════════════════════════════════════
+function startClock() {
+  const el = document.getElementById('clock');
+  const tick = () => { el.textContent = new Date().toLocaleTimeString('fa-IR', {hour12:false}); };
+  tick();
+  setInterval(tick, 1000);
+}
+
+// ═══════════════════════════════════════════════
+// DATE HELPERS
+// ═══════════════════════════════════════════════
+function todayStr() { return new Date().toISOString().split('T')[0]; }
+
+function jalali(gy, gm, gd) {
+  const g_d = [0,31,59,90,120,151,181,212,243,273,304,334];
+  let gy2 = gm > 2 ? gy + 1 : gy;
+  let gDN = 365*gy + ~~((gy+3)/4) - ~~((gy+99)/100) + ~~((gy+399)/400) + g_d[gm-1] + gd;
+  if (gy2%4===0 && (gy2%100!==0 || gy2%400===0) && gm>2) gDN++;
+  let jDN = gDN - 79;
+  const np = ~~(jDN/12053); jDN %= 12053;
+  let jy = 979 + 33*np + 4*~~(jDN/1461); jDN %= 1461;
+  if (jDN >= 366) { jy += ~~((jDN-1)/365); jDN = (jDN-1)%365; }
+  const jD = [0,31,62,93,124,155,186,216,246,276,306,330];
+  let i = 0; for (;i<11 && jD[i+1]<=jDN; i++);
+  return `${jy}/${P2(i+1)}/${P2(jDN-jD[i]+1)}`;
+}
+
+function fmtDate(ds) {
+  const [y,m,d] = ds.split('-').map(Number);
+  return jalali(y, m, d);
+}
+
+function P2(n) { return String(n).padStart(2,'0'); }
+
+function setTodayInput() {
+  const el = document.getElementById('lab-date');
+  if (el) el.value = todayStr();
+  const jEl = document.getElementById('todayJalali');
+  if (jEl) jEl.textContent = fmtDate(todayStr());
+}
+
+// ═══════════════════════════════════════════════
+// DAY ROLLOVER → OVERDUE
+// ═══════════════════════════════════════════════
+async function rollover() {
+  const today = todayStr();
+  const last  = localStorage.getItem(LAST_KEY);
+  if (last && last < today) {
+    const lastD  = new Date(last  + 'T00:00:00');
+    const todayD = new Date(today + 'T00:00:00');
+    const diff   = Math.round((todayD - lastD) / 86400000);
+    const cap    = Math.min(diff, 60);
+    for (let i = cap; i >= 1; i--) {
+      const d = new Date(todayD);
+      d.setDate(d.getDate() - i);
+      await processOverdueDate(d.toISOString().split('T')[0]);
+    }
+  }
+  localStorage.setItem(LAST_KEY, today);
+}
+
+async function processOverdueDate(ds) {
+  const routines     = await dbAll('routines');
+  const completions  = await dbAll('completions');
+  const dayComp      = completions.filter(c => c.date === ds);
+  const existing     = await dbAll('overdue');
+  const exKeys       = new Set(existing.map(o => `${o.routineId}|${o.time}|${o.date}`));
+
+  const [y,m,d] = ds.split('-').map(Number);
+  const dObj = new Date(y, m-1, d);
+
+  for (const r of routines) {
+    if (!isDue(r, dObj)) continue;
+    const times = r.times && r.times.length > 0 ? r.times : [''];
+    for (const t of times) {
+      const k = `${r.id}|${t}|${ds}`;
+      if (exKeys.has(k)) continue;
+      const done = dayComp.some(c => c.routineId === r.id && c.time === t);
+      if (!done) {
+        await dbAdd('overdue', { routineId: r.id, routineTitle: r.title, category: r.category, time: t, date: ds });
+      }
+    }
+  }
+}
+
+// ═══════════════════════════════════════════════
+// DUE CHECK
+// ═══════════════════════════════════════════════
+function isDue(r, d = new Date()) {
+  if (r.frequency === 'daily')   return true;
+  if (r.frequency === 'weekly')  return Array.isArray(r.days) && r.days.includes(d.getDay());
+  if (r.frequency === 'monthly') return r.monthDay === d.getDate();
+  return false;
+}
+
+function getTasks(routines, d = new Date()) {
+  return routines
+    .filter(r => isDue(r, d))
+    .flatMap(r => (r.times && r.times.length > 0 ? r.times : ['']).map(t => ({ ...r, time: t })))
+    .sort((a, b) => a.time.localeCompare(b.time));
+}
+
+// ═══════════════════════════════════════════════
+// NAV
+// ═══════════════════════════════════════════════
+function bindNav() {
+  document.querySelectorAll('.nav-btn').forEach(b => {
+    b.addEventListener('click', () => {
+      document.querySelectorAll('.nav-btn').forEach(x => x.classList.remove('active'));
+      document.querySelectorAll('.panel').forEach(x => x.classList.remove('active'));
+      b.classList.add('active');
+      document.getElementById('tab-' + b.dataset.tab).classList.add('active');
+      const actions = {
+        dashboard: renderDash,
+        today:     renderToday,
+        routines:  renderRoutineList,
+        overdue:   renderOverdue,
+        lab:       renderLabGallery,
+        charts:    renderChart,
+        body:      () => { renderWorkouts(); renderBodyMeasurements(); }
+      };
+      if (actions[b.dataset.tab]) actions[b.dataset.tab]();
+    });
+  });
+}
+
+// ═══════════════════════════════════════════════
+// DASHBOARD
+// ═══════════════════════════════════════════════
+async function renderDash() {
+  const [routines, completions, overdue, labs] = await Promise.all([
+    dbAll('routines'), dbAll('completions'), dbAll('overdue'), dbAll('labResults')
+  ]);
+  const today  = todayStr();
+  const dayC   = completions.filter(c => c.date === today);
+  const tasks  = getTasks(routines);
+  const done   = tasks.filter(t => dayC.some(c => c.routineId === t.id && c.time === t.time));
+  const total  = tasks.length;
+  const pct    = total > 0 ? Math.round(done.length / total * 100) : 0;
+
+  document.getElementById('dashStats').innerHTML = `
+    <div class="stat-card"><div class="stat-lbl">وظایف امروز</div><div class="stat-val c-accent">${fa(total)}</div></div>
+    <div class="stat-card"><div class="stat-lbl">انجام‌شده</div><div class="stat-val c-success">${fa(done.length)}</div></div>
+    <div class="stat-card"><div class="stat-lbl">معوقه</div><div class="stat-val ${overdue.length ? 'c-danger' : 'c-success'}">${fa(overdue.length)}</div></div>
+    <div class="stat-card"><div class="stat-lbl">آزمایش‌ها</div><div class="stat-val c-gold">${fa(labs.length)}</div></div>`;
+
+  setProgress('dProgLbl', 'dProgPct', 'dProgBar', done.length, total);
+
+  const el = document.getElementById('dashList');
+  if (tasks.length === 0) { el.innerHTML = emptyHTML('🎉','هیچ وظیفه‌ای برای امروز تعریف نشده'); return; }
+  el.innerHTML = tasks.slice(0,8).map(t => taskRow(t, dayC)).join('');
+}
+
+// ═══════════════════════════════════════════════
+// TODAY
+// ═══════════════════════════════════════════════
+async function renderToday() {
+  setTodayInput();
+  const [routines, completions] = await Promise.all([dbAll('routines'), dbAll('completions')]);
+  const today = todayStr();
+  const dayC  = completions.filter(c => c.date === today);
+  const tasks = getTasks(routines);
+  const done  = tasks.filter(t => dayC.some(c => c.routineId === t.id && c.time === t.time));
+
+  setProgress('tProgLbl', 'tProgPct', 'tProgBar', done.length, tasks.length);
+
+  const el = document.getElementById('todayList');
+  if (tasks.length === 0) { el.innerHTML = emptyHTML('📭','هیچ وظیفه‌ای برای امروز تعریف نشده.<br>از بخش روتین‌ها اضافه کنید.'); return; }
+  el.innerHTML = tasks.map(t => taskRow(t, dayC, true)).join('');
+}
+
+function taskRow(t, dayComp, showFull = false) {
+  const done = dayComp.some(c => c.routineId === t.id && c.time === t.time);
+  const timeKey = encodeURIComponent(t.time);
+  return `<div class="task-item ${done ? 'done' : ''}">
+    <input type="checkbox" class="task-chk" ${done ? 'checked' : ''} onchange="toggle(${t.id},'${timeKey}',this.checked)">
+    <div class="t-info">
+      <div class="t-title">${esc(t.title)}</div>
+      ${showFull && t.description ? `<div class="t-meta">${esc(t.description)}</div>` : ''}
+      ${t.time ? `<div class="t-meta ltr">${t.time}</div>` : ''}
+    </div>
+    <span class="badge ${badgeClass(t.category)}">${catLabel(t.category)}</span>
+  </div>`;
+}
+
+async function toggle(routineId, timeEnc, checked) {
+  const time  = decodeURIComponent(timeEnc);
+  const today = todayStr();
+  const all   = await dbAll('completions');
+  const ex    = all.find(c => c.routineId === routineId && c.date === today && c.time === time);
+  if (checked && !ex) await dbAdd('completions', { routineId, date: today, time, completedAt: new Date().toISOString() });
+  if (!checked && ex) await dbDel('completions', ex.id);
+  await Promise.all([renderToday(), renderDash()]);
+}
+
+// ═══════════════════════════════════════════════
+// PROGRESS BAR
+// ═══════════════════════════════════════════════
+function setProgress(lblId, pctId, barId, done, total) {
+  const pct = total > 0 ? Math.round(done / total * 100) : 0;
+  document.getElementById(lblId).textContent = `${fa(done)} از ${fa(total)} وظیفه انجام شده`;
+  document.getElementById(pctId).textContent = fa(pct) + '٪';
+  document.getElementById(barId).style.width = pct + '%';
+}
+
+// ═══════════════════════════════════════════════
+// ROUTINES
+// ═══════════════════════════════════════════════
+function bindDayBtns() {
+  document.querySelectorAll('#rfDays .day-b').forEach(b => {
+    b.addEventListener('click', () => {
+      const d = parseInt(b.dataset.d);
+      if (rfDays.includes(d)) { rfDays = rfDays.filter(x => x !== d); b.classList.remove('sel'); }
+      else { rfDays.push(d); b.classList.add('sel'); }
+    });
+  });
+}
+
+function onFreqChange() {
+  const f = document.getElementById('rf-freq').value;
+  document.getElementById('rfDaysWrap').style.display   = f === 'weekly'  ? 'block' : 'none';
+  document.getElementById('rfMonthWrap').style.display  = f === 'monthly' ? 'block' : 'none';
+}
+
+function addTime() {
+  const t = document.getElementById('rf-time').value;
+  if (!t) { toast('زمان را انتخاب کنید','error'); return; }
+  if (rfTimes.includes(t)) { toast('این زمان قبلاً اضافه شده','error'); return; }
+  rfTimes.push(t); renderTimeTags(); document.getElementById('rf-time').value = '';
+}
+function removeTime(t) { rfTimes = rfTimes.filter(x => x !== t); renderTimeTags(); }
+function renderTimeTags() {
+  document.getElementById('rfTimeTags').innerHTML = rfTimes.map(t =>
+    `<span class="ttag">${t}<button onclick="removeTime('${t}')">×</button></span>`).join('');
+}
+
+async function saveRoutine() {
+  const title = document.getElementById('rf-title').value.trim();
+  if (!title) { toast('عنوان الزامی است','error'); return; }
+  const r = {
+    title, description: document.getElementById('rf-desc').value.trim(),
+    category: document.getElementById('rf-cat').value,
+    frequency: document.getElementById('rf-freq').value,
+    days: [...rfDays], monthDay: parseInt(document.getElementById('rf-mday').value) || 1,
+    times: [...rfTimes], alarmEnabled: document.getElementById('rf-alarm').checked,
+    updatedAt: new Date().toISOString()
+  };
+  if (editId) { r.id = editId; await dbPut('routines', r); toast('روتین ویرایش شد ✓','success'); cancelEdit(); }
+  else        { await dbAdd('routines', r); toast('روتین اضافه شد ✓','success'); }
+  resetRF();
+  await Promise.all([renderRoutineList(), renderToday(), renderDash()]);
+}
+
+function resetRF() {
+  ['rf-title','rf-desc'].forEach(id => document.getElementById(id).value = '');
+  document.getElementById('rf-cat').value   = 'drug';
+  document.getElementById('rf-freq').value  = 'daily';
+  document.getElementById('rf-alarm').checked = true;
+  document.getElementById('rf-mday').value  = 1;
+  rfTimes = []; rfDays = []; renderTimeTags();
+  document.querySelectorAll('#rfDays .day-b').forEach(b => b.classList.remove('sel'));
+  onFreqChange();
+}
+
+function cancelEdit() {
+  editId = null;
+  document.getElementById('rfCancelBtn').style.display = 'none';
+  document.getElementById('rfTitle').textContent = '➕ افزودن روتین جدید';
+  resetRF();
+}
+
+async function editRoutine(id) {
+  const r = await dbGet('routines', id);
+  if (!r) return;
+  editId = id;
+  document.getElementById('rf-title').value    = r.title;
+  document.getElementById('rf-desc').value     = r.description || '';
+  document.getElementById('rf-cat').value      = r.category;
+  document.getElementById('rf-freq').value     = r.frequency;
+  document.getElementById('rf-alarm').checked  = r.alarmEnabled;
+  document.getElementById('rf-mday').value     = r.monthDay || 1;
+  rfTimes = [...(r.times || [])];
+  rfDays  = [...(r.days  || [])];
+  renderTimeTags();
+  onFreqChange();
+  document.querySelectorAll('#rfDays .day-b').forEach(b => b.classList.toggle('sel', rfDays.includes(parseInt(b.dataset.d))));
+  document.getElementById('rfCancelBtn').style.display = '';
+  document.getElementById('rfTitle').textContent = '✏️ ویرایش روتین';
+  document.querySelector('[data-tab="routines"]').click();
+  document.getElementById('rf-title').scrollIntoView({ behavior:'smooth', block:'center' });
+}
+
+async function deleteRoutine(id) {
+  if (!confirm('این روتین حذف شود؟')) return;
+  await dbDel('routines', id);
+  toast('روتین حذف شد','info');
+  await Promise.all([renderRoutineList(), renderToday(), renderDash()]);
+}
+
+async function renderRoutineList() {
+  const routines = await dbAll('routines');
+  const el = document.getElementById('routineList');
+  if (!routines.length) { el.innerHTML = emptyHTML('📝','هنوز روتینی تعریف نشده'); return; }
+  const fMap = { daily:'روزانه', weekly:'هفتگی', monthly:'ماهانه' };
+  el.innerHTML = routines.map(r => `
+    <div class="ri">
+      <div class="ri-info">
+        <div class="ri-ttl">${esc(r.title)}</div>
+        <div class="ri-meta">
+          <span class="badge ${badgeClass(r.category)}">${catLabel(r.category)}</span>
+          &nbsp;${fMap[r.frequency]||r.frequency}
+          ${r.times&&r.times.length ? `&nbsp;⏰ <span class="ltr" style="display:inline">${r.times.join(' | ')}</span>` : ''}
+          ${r.alarmEnabled ? '&nbsp;🔔' : '&nbsp;🔕'}
+        </div>
+        ${r.description ? `<div class="ri-meta">${esc(r.description)}</div>` : ''}
+      </div>
+      <div class="ri-acts">
+        <button class="icon-btn" onclick="editRoutine(${r.id})">✏️</button>
+        <button class="icon-btn del" onclick="deleteRoutine(${r.id})">🗑️</button>
+      </div>
+    </div>`).join('');
+}
+
+// ═══════════════════════════════════════════════
+// OVERDUE
+// ═══════════════════════════════════════════════
+async function renderOverdue() {
+  const items = await dbAll('overdue');
+  const el    = document.getElementById('overdueList');
+  if (!items.length) { el.innerHTML = emptyHTML('🎉','هیچ وظیفه معوقه‌ای وجود ندارد!'); return; }
+
+  const grouped = {};
+  items.forEach(i => { if (!grouped[i.date]) grouped[i.date] = []; grouped[i.date].push(i); });
+
+  el.innerHTML = Object.entries(grouped)
+    .sort(([a],[b]) => b.localeCompare(a))
+    .map(([date, list]) => `
+      <div style="margin-bottom:.8rem">
+        <div style="font-size:.75rem;color:var(--muted);font-weight:700;margin-bottom:.35rem">📅 ${fmtDate(date)}</div>
+        ${list.map(item => `
+          <div class="ov-item">
+            <div class="ov-info">
+              <div class="ov-ttl">${esc(item.routineTitle)}</div>
+              ${item.time ? `<div class="ov-date ltr">${item.time}</div>` : ''}
+            </div>
+            <span class="badge ${badgeClass(item.category)}">${catLabel(item.category)}</span>
+            <button class="icon-btn del" onclick="delOverdue(${item.id})">🗑️</button>
+          </div>`).join('')}
+      </div>`).join('');
+}
+
+async function delOverdue(id) {
+  await dbDel('overdue', id);
+  toast('از لیست معوقه حذف شد','info');
+  await Promise.all([renderOverdue(), renderDash()]);
+}
+
+// ═══════════════════════════════════════════════
+// LAB RESULTS
+// ═══════════════════════════════════════════════
+function onLabImg(input) {
+  const f = input.files[0]; if (!f) return;
+  const r = new FileReader();
+  r.onload = e => {
+    labB64 = e.target.result;
+    document.getElementById('labPreview').innerHTML =
+      `<img src="${labB64}" style="max-width:100%;max-height:200px;border-radius:8px;border:1px solid var(--bd)">`;
+  };
+  r.readAsDataURL(f);
+}
+
+async function saveLabResult() {
+  const date = document.getElementById('lab-date').value;
+  const desc = document.getElementById('lab-desc').value.trim();
+  if (!date) { toast('تاریخ را وارد کنید','error'); return; }
+  await dbAdd('labResults', { date, description: desc, imageBase64: labB64, createdAt: new Date().toISOString() });
+  document.getElementById('lab-desc').value = '';
+  document.getElementById('labPreview').innerHTML = '';
+  document.getElementById('lab-img').value = '';
+  labB64 = null;
+  document.getElementById('lab-date').value = todayStr();
+  toast('نتیجه آزمایش ذخیره شد ✓','success');
+  await Promise.all([renderLabGallery(), renderDash()]);
+}
+
+async function renderLabGallery() {
+  const results = await dbAll('labResults');
+  const el = document.getElementById('labGallery');
+  if (!results.length) {
+    el.innerHTML = '<div class="empty" style="grid-column:1/-1"><div class="ico">🧪</div><p>هنوز نتیجه‌ای ثبت نشده</p></div>';
+    return;
+  }
+  el.innerHTML = results.sort((a,b) => b.date.localeCompare(a.date)).map(r => `
+    <div class="lab-card">
+      ${r.imageBase64
+        ? `<img src="${r.imageBase64}" alt="آزمایش">`
+        : '<div class="lab-no-img">🧪</div>'}
+      <div class="lab-info">
+        <div class="lab-date ltr">${r.date}</div>
+        ${r.description ? `<div class="lab-desc">${esc(r.description)}</div>` : ''}
+      </div>
+      <button class="lab-del" onclick="delLab(${r.id})">🗑️ حذف</button>
+    </div>`).join('');
+}
+
+async function delLab(id) {
+  if (!confirm('این نتیجه حذف شود؟')) return;
+  await dbDel('labResults', id); toast('حذف شد','info');
+  await Promise.all([renderLabGallery(), renderDash()]);
+}
+
+// ═══════════════════════════════════════════════
+// HEALTH METRICS + CHART
+// ═══════════════════════════════════════════════
+async function saveMetric() {
+  const name = document.getElementById('mName').value;
+  const val  = parseFloat(document.getElementById('mVal').value);
+  if (isNaN(val)) { toast('مقدار معتبر وارد کنید','error'); return; }
+  await dbAdd('healthMetrics', { metricName: name, value: val, date: todayStr(), createdAt: new Date().toISOString() });
+  document.getElementById('mVal').value = '';
+  toast('شاخص ثبت شد ✓','success');
+  await renderChart();
+}
+
+async function renderChart() {
+  const name    = document.getElementById('chartSelect')?.value || 'weight';
+  const all     = await dbAll('healthMetrics');
+  const filtered = all.filter(m => m.metricName === name);
+
+  const last7 = Array.from({length:7}, (_,i) => {
+    const d = new Date(); d.setDate(d.getDate() - (6-i));
+    return d.toISOString().split('T')[0];
+  });
+
+  const map = {};
+  filtered.forEach(m => { if (!map[m.date]) map[m.date] = []; map[m.date].push(m.value); });
+  const labels = last7.map(d => fmtDate(d));
+  const data   = last7.map(d => { const v = map[d]; return v ? v[v.length-1] : null; });
+
+  const canvas = document.getElementById('hChart');
+  if (!canvas) return;
+  if (chartInst) { chartInst.destroy(); chartInst = null; }
+
+  chartInst = new Chart(canvas, {
+    type: 'line',
+    data: {
+      labels,
+      datasets: [{
+        label: mLabel(name), data,
+        borderColor: '#29D4C0', backgroundColor: 'rgba(41,212,192,.1)',
+        fill: true, tension: 0.42, pointBackgroundColor: '#29D4C0',
+        pointRadius: 5, pointHoverRadius: 7, spanGaps: true
+      }]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      plugins: { legend: { labels: { color:'#DCE9F5', font:{ family:'Vazirmatn', size:12 } } } },
+      scales: {
+        x: { ticks:{ color:'#5D83A0', font:{ family:'Vazirmatn', size:10 } }, grid:{ color:'#213348' } },
+        y: { ticks:{ color:'#5D83A0' }, grid:{ color:'#213348' } }
+      }
+    }
+  });
+}
+
+function mLabel(n) {
+  return ({weight:'وزن (kg)',bp_sys:'فشار سیستولیک',bp_dia:'فشار دیاستولیک',sugar:'قند خون',energy:'انرژی',custom:'سایر'})[n] || n;
+}
+
+// ═══════════════════════════════════════════════
+// JSON IMPORT
+// ═══════════════════════════════════════════════
+function bindDropZone() {
+  const z = document.getElementById('jsonZone');
+  if (!z) return;
+  z.addEventListener('dragover', e => { e.preventDefault(); z.classList.add('dov'); });
+  z.addEventListener('dragleave', () => z.classList.remove('dov'));
+  z.addEventListener('drop', e => {
+    e.preventDefault(); z.classList.remove('dov');
+    const f = e.dataTransfer.files[0]; if (f) processJSON(f);
+  });
+}
+
+function handleJSON(input) { if (input.files[0]) processJSON(input.files[0]); }
+
+function processJSON(file) {
+  if (!file.name.endsWith('.json')) { toast('فقط فایل JSON پشتیبانی می‌شود','error'); return; }
+  const reader = new FileReader();
+  reader.onload = async e => {
+    try {
+      const json = JSON.parse(e.target.result);
+      if (!json.routines || !Array.isArray(json.routines)) { toast('ساختار JSON نامعتبر','error'); return; }
+      const existing = await dbAll('routines');
+      let added = 0, updated = 0;
+      for (const item of json.routines) {
+        if (!item.title) continue;
+        const match = existing.find(r => r.title === item.title);
+        const r = {
+          title: item.title, description: item.description || '',
+          category: item.category || 'other', frequency: item.frequency || 'daily',
+          days: Array.isArray(item.days) ? item.days : [],
+          monthDay: item.monthDay || 1,
+          times: Array.isArray(item.times) ? item.times : [],
+          alarmEnabled: item.alarmEnabled !== false,
+          updatedAt: new Date().toISOString()
+        };
+        if (match) { r.id = match.id; await dbPut('routines', r); updated++; }
+        else        { await dbAdd('routines', r); added++; }
+      }
+      toast(`✓ ${fa(added)} اضافه و ${fa(updated)} بروزرسانی شد`,'success');
+      document.getElementById('jsonFile').value = '';
+      await Promise.all([renderRoutineList(), renderToday(), renderDash()]);
+    } catch { toast('خطا در خواندن فایل JSON','error'); }
+  };
+  reader.readAsText(file, 'utf-8');
+}
+
+// ═══════════════════════════════════════════════
+// ALARM SYSTEM
+// ═══════════════════════════════════════════════
+function requestPerm() {
+  if ('Notification' in window && Notification.permission === 'default')
+    Notification.requestPermission();
+}
+
+async function checkAlarms() {
+  const now = new Date();
+  const hh  = P2(now.getHours()), mm = P2(now.getMinutes());
+  const cur  = `${hh}:${mm}`;
+  const today = todayStr();
+
+  const [routines, completions] = await Promise.all([dbAll('routines'), dbAll('completions')]);
+  const dayC = completions.filter(c => c.date === today);
+
+  for (const r of routines) {
+    if (!r.alarmEnabled || !isDue(r)) continue;
+    for (const t of (r.times || [])) {
+      const key = `${r.id}|${t}|${today}`;
+      if (firedAlarms.has(key)) continue;
+      if (snoozedAlarms[key] && snoozedAlarms[key] > Date.now()) continue;
+      const done = dayC.some(c => c.routineId === r.id && c.time === t);
+      if (done) continue;
+      if (t === cur) {
+        firedAlarms.add(key);
+        fire(r, t, key);
+      }
+    }
+  }
+}
+
+function fire(routine, time, key) {
+  activeAlarmKey = key;
+  document.getElementById('aTime').textContent  = time;
+  document.getElementById('aTitle').textContent = routine.title;
+  document.getElementById('aDesc').textContent  = routine.description || catLabel(routine.category);
+  document.getElementById('alarmOverlay').classList.add('open');
+
+  if ('Notification' in window && Notification.permission === 'granted') {
+    new Notification('⏰ ' + routine.title, { body: `ساعت ${time}`, icon: '🔔' });
+  }
+  startBeep();
+}
+
+function startBeep() {
+  try {
+    audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    const beep = () => {
+      const o = audioCtx.createOscillator();
+      const g = audioCtx.createGain();
+      o.connect(g); g.connect(audioCtx.destination);
+      o.type = 'sine'; o.frequency.value = 880;
+      g.gain.setValueAtTime(0.28, audioCtx.currentTime);
+      g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.45);
+      o.start(); o.stop(audioCtx.currentTime + 0.45);
+    };
+    beep(); setTimeout(beep, 500); setTimeout(beep, 1000);
+    beepIv = setInterval(() => {
+      if (document.getElementById('alarmOverlay').classList.contains('open')) {
+        beep(); setTimeout(beep, 500);
+      } else clearInterval(beepIv);
+    }, 3000);
+  } catch(e) { console.warn('Audio:', e); }
+}
+
+function stopAlarm() {
+  document.getElementById('alarmOverlay').classList.remove('open');
+  clearInterval(beepIv);
+  if (audioCtx) { try { audioCtx.close(); } catch(e){} audioCtx = null; }
+  activeAlarmKey = null;
+}
+
+function snooze() {
+  if (activeAlarmKey) snoozedAlarms[activeAlarmKey] = Date.now() + 10 * 60000;
+  stopAlarm();
+  toast('۱۰ دقیقه دیگر یادآوری می‌شود','info');
+}
+
+// ═══════════════════════════════════════════════
+// WORKOUT PROGRAM
+// ═══════════════════════════════════════════════
+const DAY_NAMES = {0:'یکشنبه',1:'دوشنبه',2:'سه‌شنبه',3:'چهارشنبه',4:'پنجشنبه',5:'جمعه',6:'شنبه'};
+const GROUP_LABELS = {chest:'سینه',back:'پشت',leg:'پا',shoulder:'شانه',arm:'بازو',core:'شکم/مرکزی',cardio:'کاردیو',other:'سایر'};
+
+async function saveWorkout() {
+  const name = document.getElementById('wo-name').value.trim();
+  if (!name) { toast('نام حرکت را وارد کنید','error'); return; }
+  const w = {
+    name, group: document.getElementById('wo-group').value,
+    day: parseInt(document.getElementById('wo-day').value),
+    sets: parseInt(document.getElementById('wo-sets').value) || 1,
+    reps: document.getElementById('wo-reps').value.trim(),
+    weight: parseFloat(document.getElementById('wo-weight').value) || null,
+    createdAt: new Date().toISOString()
+  };
+  await dbAdd('workouts', w);
+  document.getElementById('wo-name').value = '';
+  document.getElementById('wo-reps').value = '';
+  document.getElementById('wo-weight').value = '';
+  toast('حرکت به برنامه اضافه شد ✓','success');
+  await renderWorkouts();
+}
+
+async function deleteWorkout(id) {
+  if (!confirm('این حرکت حذف شود؟')) return;
+  await dbDel('workouts', id);
+  toast('حذف شد','info');
+  await renderWorkouts();
+}
+
+async function renderWorkouts() {
+  const el = document.getElementById('workoutList');
+  if (!el) return;
+  const items = await dbAll('workouts');
+  if (!items.length) { el.innerHTML = emptyHTML('🏋️','هنوز حرکتی به برنامه اضافه نشده'); return; }
+  const grouped = {};
+  items.forEach(w => { (grouped[w.day] ??= []).push(w); });
+  const order = [6,0,1,2,3,4,5];
+  el.innerHTML = order.filter(d => grouped[d]).map(d => `
+    <div style="margin-bottom:.9rem">
+      <div style="font-size:.8rem;font-weight:700;color:var(--gold);margin-bottom:.4rem">📅 ${DAY_NAMES[d]}</div>
+      ${grouped[d].map(w => `
+        <div class="ri">
+          <div class="ri-info">
+            <div class="ri-ttl">${esc(w.name)}</div>
+            <div class="ri-meta">
+              <span class="badge bd-sport">${GROUP_LABELS[w.group]||w.group}</span>
+              &nbsp;${fa(w.sets)} ست × ${esc(w.reps||'—')}
+              ${w.weight ? `&nbsp;— ${fa(w.weight)} kg` : ''}
+            </div>
+          </div>
+          <div class="ri-acts"><button class="icon-btn del" onclick="deleteWorkout(${w.id})">🗑️</button></div>
+        </div>`).join('')}
+    </div>`).join('');
+}
+
+// ═══════════════════════════════════════════════
+// BODY MEASUREMENTS
+// ═══════════════════════════════════════════════
+async function saveBodyMeasurement() {
+  const date = document.getElementById('bm-date').value;
+  if (!date) { toast('تاریخ را وارد کنید','error'); return; }
+  const vals = {
+    date,
+    weight: numOrNull('bm-weight'), chest: numOrNull('bm-chest'),
+    waist: numOrNull('bm-waist'), hip: numOrNull('bm-hip'),
+    arm: numOrNull('bm-arm'), thigh: numOrNull('bm-thigh'),
+    bodyFat: numOrNull('bm-fat'), createdAt: new Date().toISOString()
+  };
+  if (Object.entries(vals).every(([k,v]) => (k==='date'||k==='createdAt') || v===null)) {
+    toast('حداقل یک مقدار وارد کنید','error'); return;
+  }
+  await dbAdd('bodyMeasurements', vals);
+  ['bm-weight','bm-chest','bm-waist','bm-hip','bm-arm','bm-thigh','bm-fat'].forEach(id => document.getElementById(id).value = '');
+  toast('اندازه‌ها ثبت شد ✓','success');
+  await renderBodyMeasurements();
+}
+
+function numOrNull(id) { const v = parseFloat(document.getElementById(id).value); return isNaN(v) ? null : v; }
+
+async function deleteBodyMeasurement(id) {
+  if (!confirm('این رکورد حذف شود؟')) return;
+  await dbDel('bodyMeasurements', id);
+  toast('حذف شد','info');
+  await renderBodyMeasurements();
+}
+
+async function renderBodyMeasurements() {
+  const el = document.getElementById('bodyMeasureList');
+  if (!el) return;
+  const items = (await dbAll('bodyMeasurements')).sort((a,b) => b.date.localeCompare(a.date));
+  if (!items.length) { el.innerHTML = emptyHTML('📏','هنوز اندازه‌ای ثبت نشده'); return; }
+  const lbl = {weight:'وزن',chest:'سینه',waist:'کمر',hip:'باسن',arm:'بازو',thigh:'ران',bodyFat:'چربی'};
+  const unit = {weight:'kg',chest:'cm',waist:'cm',hip:'cm',arm:'cm',thigh:'cm',bodyFat:'٪'};
+  el.innerHTML = items.map(m => `
+    <div class="ri">
+      <div class="ri-info">
+        <div class="ri-ttl ltr" style="direction:rtl">${fmtDate(m.date)}</div>
+        <div class="ri-meta">${Object.keys(lbl).filter(k => m[k]!=null).map(k => `${lbl[k]}: ${fa(m[k])}${unit[k]}`).join(' • ') || '—'}</div>
+      </div>
+      <div class="ri-acts"><button class="icon-btn del" onclick="deleteBodyMeasurement(${m.id})">🗑️</button></div>
+    </div>`).join('');
+}
+
+// ═══════════════════════════════════════════════
+// REPORT EXPORT
+// ═══════════════════════════════════════════════
+let lastReportText = '';
+
+async function buildReport() {
+  const days = parseInt(document.getElementById('exRange').value);
+  const cutoff = new Date(); cutoff.setDate(cutoff.getDate() - days);
+  const cutoffStr = cutoff.toISOString().split('T')[0];
+
+  const [routines, completions, overdue, metrics, labs, workouts, bodyM] = await Promise.all([
+    dbAll('routines'), dbAll('completions'), dbAll('overdue'),
+    dbAll('healthMetrics'), dbAll('labResults'), dbAll('workouts'), dbAll('bodyMeasurements')
+  ]);
+
+  const inRange = arr => arr.filter(x => x.date >= cutoffStr);
+  const comp   = inRange(completions);
+  const ovd    = inRange(overdue);
+  const met    = inRange(metrics);
+  const labIn  = inRange(labs);
+  const bmIn   = inRange(bodyM).sort((a,b) => a.date.localeCompare(b.date));
+
+  // completion rate per routine
+  let lines = [];
+  lines.push(`گزارش عملکرد سلامت و روتین — بازه: ${fa(days)} روز اخیر`);
+  lines.push(`تاریخ تولید گزارش: ${fmtDate(todayStr())}`);
+  lines.push('');
+  lines.push('=== ۱. انضباط انجام روتین‌ها ===');
+  if (!routines.length) lines.push('روتینی تعریف نشده.');
+  routines.forEach(r => {
+    const doneCount = comp.filter(c => c.routineId === r.id).length;
+    const overdueCount = ovd.filter(o => o.routineId === r.id).length;
+    lines.push(`- ${r.title} (${catLabel(r.category)}): ${fa(doneCount)} بار انجام‌شده، ${fa(overdueCount)} بار معوقه‌مانده`);
+  });
+  lines.push('');
+  lines.push('=== ۲. شاخص‌های سلامت ثبت‌شده ===');
+  const byMetric = {};
+  met.forEach(m => { (byMetric[m.metricName] ??= []).push(m); });
+  if (!Object.keys(byMetric).length) lines.push('داده‌ای ثبت نشده.');
+  Object.entries(byMetric).forEach(([name, arr]) => {
+    arr.sort((a,b) => a.date.localeCompare(b.date));
+    const vals = arr.map(a => `${fmtDate(a.date)}: ${fa(a.value)}`).join(' | ');
+    lines.push(`${mLabel(name)}: ${vals}`);
+  });
+  lines.push('');
+  lines.push('=== ۳. سایز و اندازه‌های بدن ===');
+  if (!bmIn.length) lines.push('داده‌ای ثبت نشده.');
+  bmIn.forEach(m => {
+    const parts = [];
+    if (m.weight!=null) parts.push(`وزن ${fa(m.weight)}kg`);
+    if (m.chest!=null)  parts.push(`سینه ${fa(m.chest)}cm`);
+    if (m.waist!=null)  parts.push(`کمر ${fa(m.waist)}cm`);
+    if (m.hip!=null)    parts.push(`باسن ${fa(m.hip)}cm`);
+    if (m.arm!=null)    parts.push(`بازو ${fa(m.arm)}cm`);
+    if (m.thigh!=null)  parts.push(`ران ${fa(m.thigh)}cm`);
+    if (m.bodyFat!=null) parts.push(`چربی ${fa(m.bodyFat)}٪`);
+    lines.push(`${fmtDate(m.date)}: ${parts.join('، ')}`);
+  });
+  lines.push('');
+  lines.push('=== ۴. برنامه تمرینی فعلی ===');
+  if (!workouts.length) lines.push('برنامه‌ای ثبت نشده.');
+  const order=[6,0,1,2,3,4,5];
+  const grp={}; workouts.forEach(w=>{(grp[w.day] ??= []).push(w);});
+  order.filter(d=>grp[d]).forEach(d=>{
+    lines.push(`${DAY_NAMES[d]}: ` + grp[d].map(w=>`${w.name} (${fa(w.sets)}×${w.reps||'-'}${w.weight?', '+fa(w.weight)+'kg':''})`).join('، '));
+  });
+  lines.push('');
+  lines.push('=== ۵. نتایج آزمایش ===');
+  if (!labIn.length) lines.push('آزمایشی در این بازه ثبت نشده.');
+  labIn.sort((a,b)=>a.date.localeCompare(b.date)).forEach(l => {
+    lines.push(`${fmtDate(l.date)}: ${l.description || '(بدون توضیح)'}`);
+  });
+  lines.push('');
+  lines.push('=== ۶. وظایف معوقه در این بازه ===');
+  lines.push(`مجموع: ${fa(ovd.length)} مورد`);
+
+  lastReportText = lines.join('\n');
+  document.getElementById('exPreview').textContent = lastReportText;
+  document.getElementById('exResultCard').style.display = '';
+  document.getElementById('exCopyBtn').style.display = '';
+  document.getElementById('exDlBtn').style.display = '';
+  toast('گزارش ساخته شد ✓','success');
+}
+
+function copyReport() {
+  if (!lastReportText) return;
+  navigator.clipboard.writeText(lastReportText)
+    .then(() => toast('گزارش کپی شد ✓ — حالا برای AI بفرست','success'))
+    .catch(() => toast('خطا در کپی کردن','error'));
+}
+
+function downloadReport() {
+  if (!lastReportText) return;
+  const blob = new Blob([lastReportText], { type: 'text/plain;charset=utf-8' });
+  const url  = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = `گزارش-سلامت-${todayStr()}.txt`;
+  document.body.appendChild(a); a.click(); a.remove();
+  URL.revokeObjectURL(url);
+  toast('فایل دانلود شد ✓','success');
+}
+
+// ═══════════════════════════════════════════════
+// UTILITIES
+// ═══════════════════════════════════════════════
+function fa(n) { return String(n).replace(/\d/g, d => '۰۱۲۳۴۵۶۷۸۹'[d]); }
+function esc(s) { return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+function catLabel(c) { return ({drug:'دارو',supplement:'مکمل',sport:'ورزش',work:'مغازه',other:'سایر'})[c] || c; }
+function badgeClass(c){ return ({drug:'bd-drug',supplement:'bd-supp',sport:'bd-sport',work:'bd-work',other:'bd-other'})[c] || 'bd-other'; }
+function emptyHTML(ico, txt) { return `<div class="empty"><div class="ico">${ico}</div><p>${txt}</p></div>`; }
+
+let toastTm;
+function toast(msg, type='info') {
+  const el = document.getElementById('toastEl');
+  el.textContent = msg; el.className = `toast ${type} show`;
+  clearTimeout(toastTm);
+  toastTm = setTimeout(() => el.classList.remove('show'), 3200);
+}
+
+// ═══════════════════════════════════════════════
+// FULL DB BACKUP / RESTORE
+// ═══════════════════════════════════════════════
+const ALL_STORES = ['routines','completions','overdue','labResults','healthMetrics','workouts','bodyMeasurements'];
+
+async function fullBackup() {
+  const data = {};
+  for (const s of ALL_STORES) data[s] = await dbAll(s);
+  const payload = { app:'HealthDash', version:2, exportedAt:new Date().toISOString(), data };
+  const blob = new Blob([JSON.stringify(payload)], { type:'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = `پشتیبان-سلامت-${todayStr()}.json`;
+  document.body.appendChild(a); a.click(); a.remove();
+  URL.revokeObjectURL(url);
+  toast('پشتیبان‌گیری کامل انجام شد ✓','success');
+}
+
+function fullRestore(input) {
+  const f = input.files[0]; if (!f) return;
+  if (!confirm('بازیابی، داده‌های فعلی را با داده‌های فایل پشتیبان جایگزین/ادغام می‌کند. ادامه می‌دهید؟')) { input.value=''; return; }
+  const reader = new FileReader();
+  reader.onload = async e => {
+    try {
+      const payload = JSON.parse(e.target.result);
+      if (!payload.data) { toast('فایل پشتیبان نامعتبر است','error'); return; }
+      for (const s of ALL_STORES) {
+        const rows = payload.data[s];
+        if (!Array.isArray(rows)) continue;
+        for (const row of rows) await dbPut(s, row);
+      }
+      toast('بازیابی با موفقیت انجام شد ✓','success');
+      input.value = '';
+      await Promise.all([renderDash(), renderToday(), renderRoutineList(), renderOverdue(), renderLabGallery(), renderChart(), renderWorkouts(), renderBodyMeasurements()]);
+    } catch(err) { console.error(err); toast('خطا در خواندن فایل پشتیبان','error'); }
+  };
+  reader.readAsText(f, 'utf-8');
+}
+
+// ═══════════════════════════════════════════════
+// SERVICE WORKER + INSTALL PROMPT
+// ═══════════════════════════════════════════════
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('sw.js').catch(e => console.warn('SW:', e));
+  });
+}
+let deferredInstall = null;
+window.addEventListener('beforeinstallprompt', e => {
+  e.preventDefault();
+  deferredInstall = e;
+  toast('برای نصب دائمی، از منوی مرورگر «افزودن به صفحه اصلی» رو بزن','info');
+});
+
+// ═══════════════════════════════════════════════
+// BOOT
+// ═══════════════════════════════════════════════
+init().catch(e => { console.error(e); toast('خطا در راه‌اندازی: ' + e.message, 'error'); });
+</script>
+</body>
+</html>

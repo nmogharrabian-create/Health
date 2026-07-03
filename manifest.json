@@ -1,0 +1,17 @@
+{
+  "name": "داشبورد سلامت و روتین",
+  "short_name": "سلامت",
+  "description": "مدیریت روتین روزانه، دارو، تمرین، سایز بدن و آزمایش‌ها",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#09141F",
+  "theme_color": "#09141F",
+  "dir": "rtl",
+  "lang": "fa",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}
